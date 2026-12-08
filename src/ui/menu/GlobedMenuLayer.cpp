@@ -331,6 +331,7 @@ bool GlobedMenuLayer::init() {
 
             auto& sm = ServerManager::get();
             auto url = sm.getActiveServer().url;
+            log::info("Connecting to central server: {}", url);
 
             if (auto err = NetworkManager::get().connectCentral(url).err()) {
                 globed::alert(
@@ -1247,6 +1248,11 @@ void GlobedMenuLayer::onSettings() {
 
 void GlobedMenuLayer::onServerModified() {
     bool showEditBtn = globed::setting<bool>("core.ui.allow-custom-servers");
+#ifdef GEODE_IS_ANDROID
+    // Existing Android saves may predate the custom-server preference. Keep
+    // provider selection available instead of hiding it behind that old value.
+    showEditBtn = true;
+#endif
     m_editServerButton->setVisible(showEditBtn);
 
     // set the name of the server
@@ -1363,6 +1369,7 @@ void GlobedMenuLayer::setMenuState(MenuState state, bool force) {
         case MenuState::Disconnected: {
             m_connectMenu->setVisible(true);
             m_editServerButton->setEnabled(true);
+            m_connectButton->setEnabled(true);
             m_connectButton->setVisible(true);
             m_connStateContainer->setVisible(false);
             m_playerListMenu->setVisible(false);
@@ -1371,12 +1378,14 @@ void GlobedMenuLayer::setMenuState(MenuState state, bool force) {
         case MenuState::Connecting: {
             m_connectMenu->setVisible(true);
             m_editServerButton->setEnabled(false);
+            m_connectButton->setEnabled(false);
             m_connectButton->setVisible(false);
             m_connStateContainer->setVisible(true);
             m_playerListMenu->setVisible(false);
         } break;
 
         case MenuState::Connected: {
+            m_connectButton->setEnabled(false);
             m_connectMenu->setVisible(false);
             m_playerListMenu->setVisible(true);
             m_playerList->clear();

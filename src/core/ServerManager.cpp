@@ -120,10 +120,12 @@ void ServerManager::reload() {
         m_storage.activeIdx = 0;
     }
 
+#ifndef GEODE_IS_ANDROID
     // if custom servers are disabled, switch to main server
     if (!globed::setting<bool>("core.ui.allow-custom-servers")) {
         m_storage.activeIdx = 0;
     }
+#endif
 }
 
 bool ServerManager::isOfficialServerActive() {

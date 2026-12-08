@@ -1,3 +1,9 @@
+## v2.3.1-tcp.1
+
+* Use TCP for official game-server advertisements when Preferred Protocol is TCP, instead of leaving them UDP-only on Windows and Android.
+* Keep Android provider selection available with older saves that have custom servers disabled, and preserve the selected provider across restarts.
+* Explicitly keep Connect enabled while disconnected and log the selected central URL.
+
 ## v2.3.1
 
 * Fix crash during preloading on Android32

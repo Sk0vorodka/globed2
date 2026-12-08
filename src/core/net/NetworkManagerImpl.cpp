@@ -1,4 +1,5 @@
 #include "NetworkManagerImpl.hpp"
+#include <globed/core/ServerManager.hpp>
 #include <globed/core/ValueManager.hpp>
 #include <globed/core/SettingsManager.hpp>
 #include <globed/core/FriendListManager.hpp>
@@ -288,11 +289,22 @@ static std::optional<kj::ArrayPtr<const uint8_t>> encodeEventsInto(std::deque<Ra
 static void updateServers(ConnectionInfo& info, auto& newServers) {
     info.m_gameServers.clear();
 
+    const bool rewriteOfficialToTcp = ServerManager::get().isOfficialServerActive() &&
+        (PreferConnection)globed::setting<int>("core.dev.net-prefer-proto").value() == PreferConnection::Tcp;
+
     for (auto srv : newServers) {
+        std::string url = srv.getAddress().cStr();
+        // Explicit udp:// URLs bypass qunet's preferred-protocol selection.
+        // Rewrite only official advertisements; custom providers and Auto/UDP
+        // behavior remain unchanged on every platform.
+        if (rewriteOfficialToTcp && url.starts_with("udp://")) {
+            url.replace(0, 3, "tcp");
+        }
+
         GameServer gameServer {
             .id = srv.getId(),
             .stringId = srv.getStringId(),
-            .url = srv.getAddress(),
+            .url = std::move(url),
             .name = srv.getName(),
             .region = srv.getRegion()
         };
