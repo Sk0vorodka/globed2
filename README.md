@@ -4,6 +4,10 @@
 
 Globed is an open-source, highly customizable multiplayer mod for Geometry Dash.
 
+## This fork
+
+This branch is based on the exact upstream v2.3.1 release (`45885eed`). It rewrites official game-server URLs from `udp://` to `tcp://` only when the user selects TCP, keeps provider selection available on Android with older saves, and explicitly enables Connect while disconnected on Windows. Auto/UDP behavior and custom-provider URLs remain unchanged. CI produces Windows and both Android ABI artifacts without publishing a nightly release.
+
 Globed supports only the latest versions of Geometry Dash. Older releases:
 * Globed v1 (GD 2.200 to 2.2074) -> [legacy-v1 branch](https://github.com/GlobedGD/globed2/tree/legacy-v1), [releases](https://github.com/GlobedGD/globed2/releases) before v2.0.0
 * Globed v0 (GD 2.113) -> [dankmeme01/globed](https://github.com/dankmeme01/globed) repository

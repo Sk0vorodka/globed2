@@ -2,6 +2,10 @@
 
 Globed is an open-source, highly customizable multiplayer mod for Geometry Dash.
 
+## Fork changes
+
+Based on upstream v2.3.1 (`45885eed`), this build uses TCP for official game servers when Preferred Protocol is TCP, keeps Android provider selection available with older saves, and explicitly enables Connect while disconnected on Windows. Auto/UDP behavior and custom-provider URLs are unchanged. Windows and both Android ABI artifacts are built by CI without a nightly release.
+
 ## Usage
 
 In the main menu, an extra button is added to the bottom row. This button opens the Globed Menu, where you can join a server and start playing online with other people.
