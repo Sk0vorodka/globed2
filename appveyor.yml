@@ -1,6 +1,10 @@
 version: 1.0.{build}
 image: Ubuntu
 
+branches:
+  only:
+    - main
+
 build: off
 test: off
 
