@@ -1,3 +1,7 @@
+## v2.3.3
+
+* Apply an explicit TCP preference to every advertised game-server URL, not only when the central server is classified as official at that moment. Fixes Android staying on UDP despite Preferred Protocol TCP.
+
 ## v2.3.2
 
 * Use TCP for official game-server advertisements when Preferred Protocol is TCP, instead of leaving them UDP-only on Windows and Android.
