@@ -294,14 +294,15 @@ static void updateServers(ConnectionInfo& info, auto& newServers) {
         (PreferConnection)globed::setting<int>("core.dev.net-prefer-proto").value();
     std::string_view forcedScheme;
     if (preferred == PreferConnection::Tcp) forcedScheme = "tcp";
-    else if (preferred == PreferConnection::WebSocket) forcedScheme = "ws";
 
     for (auto srv : newServers) {
         std::string url = srv.getAddress().cStr();
         // Explicit udp:// URLs bypass qunet's preferred-protocol selection.
-        // An explicit TCP/WebSocket choice applies to every advertised server;
-        // if a custom server lacks it, the error is visible and the user can
-        // return to Auto. Auto/UDP behavior remains unchanged.
+        // An explicit TCP choice applies to every advertised server; if a
+        // custom server lacks it, the error is visible and the user can return
+        // to Auto. WebSocket is intentionally not forced here: Globed game
+        // servers support TCP/UDP/QUIC, while WebSocket is central-only.
+        // Auto/UDP behavior remains unchanged.
         if (!forcedScheme.empty() && url.starts_with("udp://")) {
             url.replace(0, 3, forcedScheme);
             log::info("Using {} for game server: {}", forcedScheme, url);

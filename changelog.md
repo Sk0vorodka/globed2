@@ -1,3 +1,7 @@
+## v2.3.5
+
+* Do not force `ws://` on game-server URLs: upstream documents WebSocket as central-server-only, while game servers support TCP/UDP/QUIC. Keep WebSocket visible in diagnostics instead of reporting `unknown`.
+
 ## v2.3.4
 
 * Rewrite game-server URLs to `ws://` when WebSocket is selected, matching the existing explicit TCP rewrite. Previously the preference was logged as unknown and traffic stayed on UDP.
