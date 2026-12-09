@@ -11,7 +11,7 @@ environment:
     - TARGET: android64
 
 build_script:
-  - bash: |
+  - sh: |
       set -euo pipefail
       case "$TARGET" in
         win)
