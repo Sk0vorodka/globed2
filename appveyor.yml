@@ -1,0 +1,68 @@
+version: 1.0.{build}
+image: Ubuntu
+
+build: off
+test: off
+
+environment:
+  matrix:
+    - TARGET: win
+    - TARGET: android32
+    - TARGET: android64
+
+build_script:
+  - bash: |
+      set -euo pipefail
+      case "$TARGET" in
+        win)
+          IMAGE="ghcr.io/geode-sdk/geode:windows-6.1.0"
+          PRESET="win-debug"
+          ;;
+        android32)
+          IMAGE="ghcr.io/geode-sdk/geode:android-6.1.0"
+          PRESET="android32"
+          ;;
+        android64)
+          IMAGE="ghcr.io/geode-sdk/geode:android-6.1.0"
+          PRESET="android64"
+          ;;
+        *)
+          echo "Unknown target: $TARGET" >&2
+          exit 1
+          ;;
+      esac
+
+      docker run -d --name builder \
+        -e GITHUB_ACTIONS=true \
+        -e CI=true \
+        -v "$PWD:/src" -w /src \
+        "$IMAGE" sleep infinity
+
+      cleanup() {
+        docker rm -f builder >/dev/null 2>&1 || true
+      }
+      trap cleanup EXIT
+
+      docker exec builder cmake \
+        --preset "$PRESET" --presets-file /docker/CMakePresets.json \
+        -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON \
+        -DCMAKE_CXX_SCAN_FOR_MODULES=OFF \
+        -DGLOBED_RELEASE=ON \
+        -DGEODE_DONT_USE_CCACHE=ON
+
+      docker exec builder cmake --build \
+        --preset "$PRESET" --presets-file /docker/CMakePresets.json \
+        --parallel
+
+      mkdir -p "artifacts/$TARGET"
+      PACKAGE_COUNT=$(find "build-$TARGET" -name '*.geode' | wc -l)
+      if [ "$PACKAGE_COUNT" -eq 0 ]; then
+        echo "No .geode package was produced for $TARGET" >&2
+        exit 1
+      fi
+      find "build-$TARGET" -name '*.geode' -exec cp {} "artifacts/$TARGET/" \;
+      find "build-$TARGET" -name '*.pdb' -exec cp {} "artifacts/$TARGET/" \;
+
+artifacts:
+  - path: artifacts/
+    name: globed-build-$(TARGET)
