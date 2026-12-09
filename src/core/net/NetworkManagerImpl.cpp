@@ -299,6 +299,7 @@ static void updateServers(ConnectionInfo& info, auto& newServers) {
         // behavior remain unchanged on every platform.
         if (rewriteOfficialToTcp && url.starts_with("udp://")) {
             url.replace(0, 3, "tcp");
+            log::info("Using TCP for official game server: {}", url);
         }
 
         GameServer gameServer {
