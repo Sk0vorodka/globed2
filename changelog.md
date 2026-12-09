@@ -1,3 +1,8 @@
+## v2.3.4
+
+* Rewrite game-server URLs to `ws://` when WebSocket is selected, matching the existing explicit TCP rewrite. Previously the preference was logged as unknown and traffic stayed on UDP.
+* Report WebSocket and WebSocket-TLS in protocol diagnostics instead of `unknown`.
+
 ## v2.3.3
 
 * Apply an explicit TCP preference to every advertised game-server URL, not only when the central server is classified as official at that moment. Fixes Android staying on UDP despite Preferred Protocol TCP.

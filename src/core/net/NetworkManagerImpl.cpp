@@ -108,6 +108,8 @@ static std::string_view connTypeToString(qn::ConnectionType type) {
         case Udp: return "udp";
         case Tcp: return "tcp";
         case Quic: return "quic";
+        case WebSocket: return "websocket";
+        case WebSocketTls: return "websocket-tls";
         default: return "unknown";
     }
 }
@@ -288,18 +290,21 @@ static std::optional<kj::ArrayPtr<const uint8_t>> encodeEventsInto(std::deque<Ra
 static void updateServers(ConnectionInfo& info, auto& newServers) {
     info.m_gameServers.clear();
 
-    const bool rewriteToTcp =
-        (PreferConnection)globed::setting<int>("core.dev.net-prefer-proto").value() == PreferConnection::Tcp;
+    const auto preferred =
+        (PreferConnection)globed::setting<int>("core.dev.net-prefer-proto").value();
+    std::string_view forcedScheme;
+    if (preferred == PreferConnection::Tcp) forcedScheme = "tcp";
+    else if (preferred == PreferConnection::WebSocket) forcedScheme = "ws";
 
     for (auto srv : newServers) {
         std::string url = srv.getAddress().cStr();
         // Explicit udp:// URLs bypass qunet's preferred-protocol selection.
-        // An explicit TCP choice applies to every advertised server; if a
-        // custom server lacks TCP, the connection error is visible and the
-        // user can return to Auto. Auto/UDP behavior remains unchanged.
-        if (rewriteToTcp && url.starts_with("udp://")) {
-            url.replace(0, 3, "tcp");
-            log::info("Using TCP for game server: {}", url);
+        // An explicit TCP/WebSocket choice applies to every advertised server;
+        // if a custom server lacks it, the error is visible and the user can
+        // return to Auto. Auto/UDP behavior remains unchanged.
+        if (!forcedScheme.empty() && url.starts_with("udp://")) {
+            url.replace(0, 3, forcedScheme);
+            log::info("Using {} for game server: {}", forcedScheme, url);
         }
 
         GameServer gameServer {
