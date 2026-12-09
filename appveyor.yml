@@ -13,6 +13,7 @@ environment:
 build_script:
   - sh: |
       set -euo pipefail
+      cd "$APPVEYOR_BUILD_FOLDER"
       case "$TARGET" in
         win)
           IMAGE="ghcr.io/geode-sdk/geode:windows-6.1.0"
@@ -35,7 +36,7 @@ build_script:
       docker run -d --name builder \
         -e GITHUB_ACTIONS=true \
         -e CI=true \
-        -v "$PWD:/src" -w /src \
+        -v "$APPVEYOR_BUILD_FOLDER:/src" -w /src \
         "$IMAGE" sleep infinity
 
       cleanup() {
